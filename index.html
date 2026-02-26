@@ -1,38 +1,49 @@
-<!DOCTYPE html>
-<html lang="id">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Website Saya</title>
-    <script src="https://cdn.tailwindcss.com"></script>
-</head>
-<body class="bg-gray-100 p-5">
-    <div id="app" class="max-w-md mx-auto">
-        <h1 class="text-2xl font-bold mb-4">Data Saya</h1>
-        <div id="content">Memuat data...</div>
-    </div>
+<script>
+    // MASUKKAN URL WEB APP KAMU DI SINI
+    const WEB_APP_URL = "https://script.google.com/macros/s/AKfycbyV-krHR6YzkWk7KyQv5lSC0Y8XMd4TjEOnGqOt9xU6hLDeY6nVrJEcIM9UO5xFIdv6/exec";
 
-    <script>
-        // TEMPELKAN URL DARI LANGKAH 1 DI SINI
-        const WEB_APP_URL = "https://script.google.com/macros/s/AKfycbyV-krHR6YzkWk7KyQv5lSC0Y8XMd4TjEOnGqOt9xU6hLDeY6nVrJEcIM9UO5xFIdv6/exec";
+    async function getData() {
+        try {
+            // Kita tambahkan { redirect: "follow" } agar tidak error saat dipanggil Vercel
+            const res = await fetch(WEB_APP_URL, {
+                method: "GET",
+                mode: "cors", // Mengizinkan akses antar website
+                redirect: "follow" // WAJIB ADA agar Google Script mau kasih data
+            });
+            
+            if (!res.ok) throw new Error('Respon jaringan tidak ok');
+            
+            const data = await res.json();
+            const contentDiv = document.getElementById('content');
+            contentDiv.innerHTML = ''; // Hapus tulisan "Memuat data"
 
-        async function getData() {
-            try {
-                const res = await fetch(WEB_APP_URL);
-                const data = await res.json();
-                let html = '';
-                data.forEach(row => {
-                    html += `<div class="bg-white p-4 mb-2 rounded shadow">
-                                <p class="font-bold">${Object.values(row)[0]}</p>
-                                <p class="text-gray-600">${Object.values(row)[1] || ''}</p>
-                             </div>`;
-                });
-                document.getElementById('content').innerHTML = html;
-            } catch (e) {
-                document.getElementById('content').innerHTML = "Gagal memuat data.";
+            if (data.length === 0) {
+                contentDiv.innerHTML = "<p class='text-center text-gray-500'>Data di Google Sheet masih kosong.</p>";
+                return;
             }
+
+            // Loop untuk menampilkan data dalam bentuk kartu yang rapi di HP
+            data.forEach(row => {
+                const card = `
+                    <div class="bg-white p-4 mb-3 rounded-xl shadow-sm border-l-4 border-blue-500 transition-all active:scale-95">
+                        <h2 class="font-bold text-gray-800 text-lg">${Object.values(row)[0] || 'Tanpa Judul'}</h2>
+                        <p class="text-gray-600 text-sm mt-1">${Object.values(row)[1] || 'Tidak ada deskripsi'}</p>
+                    </div>
+                `;
+                contentDiv.innerHTML += card;
+            });
+
+        } catch (e) {
+            console.error("Error Detail:", e);
+            document.getElementById('content').innerHTML = `
+                <div class="bg-red-50 text-red-600 p-4 rounded-lg text-sm">
+                    <strong>Gagal memuat data:</strong><br>
+                    Pastikan Web App Google Script sudah di-Deploy sebagai 'Anyone'.
+                </div>
+            `;
         }
-        getData();
-    </script>
-</body>
-</html>
+    }
+
+    // Jalankan fungsi saat halaman dibuka
+    getData();
+</script>
