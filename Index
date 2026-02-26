@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-100 p-5">
+    <h1 class="text-xl font-bold mb-5">Data Google Sheet Saya</h1>
+    <div id="tempat-data" class="grid gap-4">
+        <p>Sedang mengambil data...</p>
+    </div>
+
+    <script>
+        // GANTI URL DI BAWAH INI DENGAN URL DARI TAHAP 1
+        const URL_API = "TEMPEL_URL_WEB_APP_KAMU_DISINI";
+
+        async function ambilData() {
+            const respon = await fetch(URL_API);
+            const data = await respon.json();
+            const wadah = document.getElementById('tempat-data');
+            wadah.innerHTML = ''; // Hapus tulisan loading
+
+            data.forEach(item => {
+                wadah.innerHTML += `
+                    <div class="bg-white p-4 rounded shadow">
+                        <h2 class="font-bold">${item.Nama}</h2>
+                        <p>${item.Keterangan}</p>
+                    </div>
+                `;
+            });
+        }
+        ambilData();
+    </script>
+</body>
+</html>
